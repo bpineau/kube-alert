@@ -72,7 +72,7 @@ func TestBinaryAlongsideOptionalConfig(t *testing.T) {
 		t.Fatalf("default configuration: %q, %v", cfg.Log.Output, err)
 	}
 	data := []byte("log:\n  output: stdout\n")
-	if err := os.WriteFile("kube-alert.yaml", data, 0600); err != nil {
+	if err = os.WriteFile("kube-alert.yaml", data, 0600); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err = Parse(nil, &bytes.Buffer{})

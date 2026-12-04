@@ -1,3 +1,4 @@
+// Package monitor detects Pod and Node failures and checks Kubernetes API server readiness.
 package monitor
 
 import (

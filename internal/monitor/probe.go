@@ -38,15 +38,15 @@ func ProbeAPI(mgr ctrl.Manager, send Send) error {
 func (p *apiProbe) Start(ctx context.Context) error {
 	var reported bool
 	wait.UntilWithContext(ctx, func(ctx context.Context) {
-		err := p.check(ctx)
-		if err == nil {
+		probeErr := p.check(ctx)
+		if probeErr == nil {
 			reported = false
 			return
 		}
 		if ctx.Err() != nil || reported {
 			return
 		}
-		if err := p.send(ctx, "API server failure", err.Error()); err != nil {
+		if err := p.send(ctx, "API server failure", probeErr.Error()); err != nil {
 			ctrl.LoggerFrom(ctx).Error(err, "Could not deliver API readiness alert")
 			return
 		}

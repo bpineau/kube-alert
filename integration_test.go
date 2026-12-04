@@ -31,8 +31,8 @@ func TestControllerManager(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if err := env.Stop(); err != nil {
-			t.Error(err)
+		if stopErr := env.Stop(); stopErr != nil {
+			t.Error(stopErr)
 		}
 	})
 	admin, err := client.New(rc, client.Options{})
@@ -52,7 +52,7 @@ func TestControllerManager(t *testing.T) {
 	}
 	dir := t.TempDir()
 	path := filepath.Join(dir, "kubeconfig")
-	if err := os.WriteFile(path, credentials, 0600); err != nil {
+	if err = os.WriteFile(path, credentials, 0600); err != nil {
 		t.Fatal(err)
 	}
 	out, err := os.Create(filepath.Join(dir, "alerts"))

@@ -1,3 +1,4 @@
+// Command kube-alert watches a Kubernetes cluster and reports failures.
 package main
 
 import (

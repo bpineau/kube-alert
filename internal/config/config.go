@@ -1,3 +1,4 @@
+// Package config loads kube-alert settings from flags, environment variables, and YAML files.
 package config
 
 import (

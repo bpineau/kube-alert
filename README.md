@@ -97,6 +97,7 @@ Prometheus metrics on the loopback interface. Both ports default to zero (disabl
 
 ```sh
 make fmt          # Format Go source files.
+make lint         # Run the same linters as CI, including package docs and variable shadowing.
 make test         # Run unit tests with the race detector.
 make integration  # Run all tests against a local API server and measure coverage.
 make verify       # Run the same Go checks as CI and build the binary.

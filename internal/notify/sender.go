@@ -1,3 +1,4 @@
+// Package notify logs alerts and sends them to Datadog when configured.
 package notify
 
 import (

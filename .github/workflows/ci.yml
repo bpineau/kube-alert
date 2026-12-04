@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Check formatting and module files
+        run: |
+          make check-fmt
+          go mod tidy -diff
+          go mod verify
+      - name: Vet and build
+        run: make vet build
+      - name: Test with a Kubernetes API server and the race detector
+        run: |
+          make integration
+          go tool cover -func=coverage.out | tail -1 >> "$GITHUB_STEP_SUMMARY"
+      - name: Check for reachable vulnerabilities
+        run: make vuln
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0
+
+  deployment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the container
+        run: docker build -t kube-alert:local .
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          cluster_name: kube-alert-ci
+          node_image: kindest/node:v1.37.0
+      - name: Run the deployment
+        run: |
+          kind load docker-image kube-alert:local --name kube-alert-ci
+          kubectl apply -f deploy/rbac.yaml
+          kubectl apply -f deploy/deployment.yaml
+          kubectl -n kube-system rollout status deployment/kube-alert --timeout=2m
+          kubectl -n kube-system get lease kube-alert
+      - name: Show pod diagnostics
+        if: failure()
+        run: |
+          kubectl -n kube-system describe pods -l app.kubernetes.io/name=kube-alert
+          kubectl -n kube-system logs deployment/kube-alert --all-containers --tail=80

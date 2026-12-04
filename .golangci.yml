@@ -1,0 +1,29 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  exclusions:
+    presets: [std-error-handling]
+  enable:
+    - bodyclose
+    - errorlint
+    - misspell
+    - nilerr
+    - revive
+  settings:
+    revive:
+      rules:
+        - name: error-return
+        - name: error-strings
+        - name: exported
+          arguments: [disableStutteringCheck]
+        - name: receiver-naming
+        - name: var-naming
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
